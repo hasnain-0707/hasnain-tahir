@@ -74,11 +74,77 @@
 }
 
 .hero-section {
-  --portrait-sketch-ink: #315f43;
+  --portrait-sketch-ink: #111111;
 }
 
 .dark .hero-section {
-  --portrait-sketch-ink: #a4c5a5;
+  --portrait-sketch-ink: #ffffff;
+}
+
+/* Hero intro sequence on page open:
+   1. PORTFOLIO letters (Hero.jsx, 0.15s to 1.6s)
+   2. Tech icons and labels (from 1.75s)
+   3. Black and white portrait structure (from 2.55s)
+   4. Colour fills into the portrait (from 4.05s) */
+@keyframes hero-icon-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-tech-item,
+.hero-tech-label {
+  opacity: 0;
+  animation: hero-icon-in 0.55s cubic-bezier(0.2, 0.72, 0.24, 1) forwards;
+  animation-delay: calc(1.75s + var(--intro-index, 0) * 0.13s);
+}
+
+@keyframes hero-sketch-draw {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hero-colour-fill {
+  0% {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    filter: saturate(0);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    filter: saturate(1);
+  }
+}
+
+.hero-portrait-sketch {
+  animation: hero-sketch-draw 2.3s ease-in-out 2.55s both;
+}
+
+.hero-portrait-original {
+  opacity: 0;
+  animation: hero-colour-fill 1.5s ease-in-out 4.05s both;
 }
 
 .portrait-sketch-ink {
@@ -120,6 +186,20 @@
     opacity: 1 !important;
     animation: none !important;
     transform: none !important;
+  }
+
+  .hero-tech-item,
+  .hero-tech-label,
+  .hero-portrait-original {
+    opacity: 1 !important;
+    animation: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+
+  .hero-portrait-sketch {
+    opacity: 0 !important;
+    animation: none !important;
   }
 
 }
