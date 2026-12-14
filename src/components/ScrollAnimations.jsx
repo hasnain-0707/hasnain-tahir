@@ -23,19 +23,10 @@ export default function ScrollAnimations({ scopeRef }) {
       const portfolioPort = select('#portfolio-port');
       const portfolioFolio = select('#portfolio-folio');
       const portraitMotion = select('#hero-portrait-motion')[0];
-      const portraitOriginal = select('#hero-portrait-original')[0];
-      const portraitSketch = select('#hero-portrait-sketch')[0];
-      const portraitSketchThreshold = select('#portrait-sketch-threshold')[0];
       const technologyItems = select('#hero-tech-icons .hero-tech-item');
       const aboutSection = select('#about');
 
-      if (
-        !hero ||
-        !portraitMotion ||
-        !portraitOriginal ||
-        !portraitSketch ||
-        !portraitSketchThreshold
-      ) {
+      if (!hero || !portraitMotion) {
         return;
       }
 
@@ -54,6 +45,10 @@ export default function ScrollAnimations({ scopeRef }) {
         },
       });
 
+      // Scroll motion only. The opening sequence (PORTFOLIO letters,
+      // icons, black and white portrait structure, colour fill) runs
+      // on page load from Hero.jsx and index.css, so nothing here
+      // touches the portrait images or icon opacity at progress 0.
       timeline.fromTo(
         portraitMotion,
         {
@@ -89,47 +84,15 @@ export default function ScrollAnimations({ scopeRef }) {
         },
         0.8,
       );
-      timeline.fromTo(
-        portraitOriginal,
-        { autoAlpha: 0.12 },
-        { autoAlpha: 1, duration: 0.2, ease: 'none' },
-        0.2,
-      );
-      timeline.fromTo(
-        portraitSketch,
-        { autoAlpha: 0.9, clipPath: 'inset(0 80% 0 0)' },
-        { clipPath: 'inset(0 0% 0 0)', duration: 0.3, ease: 'none' },
-        0,
-      );
-      timeline.fromTo(
-        portraitSketchThreshold,
-        { attr: { exponent: 1.3 } },
-        { attr: { exponent: 0.25 }, duration: 0.3, ease: 'none' },
-        0,
-      );
-      timeline.to(
-        portraitSketch,
-        { autoAlpha: 0.12, duration: 0.2, ease: 'none' },
-        0.2,
-      );
-      timeline.to(
-        portraitOriginal,
-        { autoAlpha: 0.12, duration: 0.2, ease: 'none' },
-        0.6,
-      );
-      timeline.to(
-        portraitSketch,
-        { autoAlpha: 0.9, duration: 0.2, ease: 'none' },
-        0.6,
-      );
-      timeline.to(
-        portraitSketchThreshold,
-        { attr: { exponent: 1.3 }, duration: 0.2, ease: 'none' },
-        0.6,
-      );
       timeline.to(
         portraitMotion,
-        { autoAlpha: 0, yPercent: -4, duration: 0.18, ease: 'power1.in' },
+        {
+          autoAlpha: 0,
+          yPercent: -4,
+          duration: 0.18,
+          ease: 'power1.in',
+          immediateRender: false,
+        },
         0.82,
       );
 
@@ -142,6 +105,7 @@ export default function ScrollAnimations({ scopeRef }) {
           scale: 0.82,
           autoAlpha: 0,
           ease: 'none',
+          immediateRender: false,
         },
         0,
       );
@@ -154,23 +118,11 @@ export default function ScrollAnimations({ scopeRef }) {
           scale: 0.82,
           autoAlpha: 0,
           ease: 'none',
+          immediateRender: false,
         },
         0,
       );
       if (technologyItems.length) {
-        timeline.fromTo(
-          technologyItems,
-          { autoAlpha: 0, y: 18, scale: 0.96 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            scale: 1,
-            stagger: 0.025,
-            duration: 0.12,
-            ease: 'power1.out',
-          },
-          0.04,
-        );
         timeline.to(
           technologyItems,
           {
@@ -180,6 +132,7 @@ export default function ScrollAnimations({ scopeRef }) {
             stagger: 0.025,
             duration: 0.16,
             ease: 'power1.in',
+            immediateRender: false,
           },
           0.68,
         );
@@ -198,6 +151,7 @@ export default function ScrollAnimations({ scopeRef }) {
           autoAlpha: 1,
           duration: 0.18,
           ease: 'power2.out',
+          immediateRender: false,
         },
         0.82,
       );
