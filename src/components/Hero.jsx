@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import character from '../assets/character.png';
-import directionalPortraits from '../assets/directionalPortraits.js';
 import TechIcons from './TechIcons.jsx';
 import TechLabels from './TechLabels.jsx';
 
@@ -131,56 +129,6 @@ function PortraitFilter() {
 }
 
 export default function Hero() {
-  const portraitRef = useRef(null);
-  const [directionIndex, setDirectionIndex] = useState(4);
-  const [previousIndex, setPreviousIndex] = useState(4);
-  const [introDone, setIntroDone] = useState(false);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      setIntroDone(true);
-      return undefined;
-    }
-    // Mouse-follow starts after the opening sequence finishes:
-    // letters, icons, black and white structure, colour fill.
-    const timer = window.setTimeout(() => setIntroDone(true), 5600);
-    return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion]);
-
-  useEffect(() => {
-    directionalPortraits.forEach(({ src }) => {
-      const image = new Image();
-      image.src = src.src;
-    });
-
-    let frame = 0;
-    const onPointerMove = (event) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const box = portraitRef.current?.getBoundingClientRect();
-        if (!box) return;
-        const faceX = box.left + box.width * 0.36;
-        const faceY = box.top + box.height * 0.18;
-        const dx = event.clientX - faceX;
-        const dy = event.clientY - faceY;
-        const column = dx < -150 ? 0 : dx > 150 ? 2 : 1;
-        const row = dy < -115 ? 0 : dy > 115 ? 2 : 1;
-        const nextIndex = row * 3 + column;
-        setDirectionIndex((current) => {
-          if (current !== nextIndex) setPreviousIndex(current);
-          return nextIndex;
-        });
-      });
-    };
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', onPointerMove);
-    };
-  }, []);
-
   return (
     <section id="home" aria-label="Portfolio introduction">
       <div className="hero-section relative mx-auto h-[min(82svh,850px)] min-h-[560px] max-w-[1600px] overflow-hidden sm:min-h-[700px]">
@@ -189,14 +137,8 @@ export default function Hero() {
         <TechLabels />
         <TechIcons />
         <PortraitFilter />
-        <div
-          ref={portraitRef}
-          className="hero-portrait-position absolute bottom-44 left-1/2 z-20 aspect-[978/768] w-[min(96vw,700px)] -translate-x-1/2 sm:bottom-0"
-        >
-          <div
-            id="hero-portrait-motion"
-            className={`hero-portrait-motion ${introDone ? 'hero-intro-done' : ''}`}
-          >
+        <div className="hero-portrait-position absolute bottom-44 left-1/2 z-20 aspect-[978/768] w-[min(96vw,700px)] -translate-x-1/2 sm:bottom-0">
+          <div id="hero-portrait-motion" className="hero-portrait-motion">
             <img
               id="hero-portrait-original"
               src={character.src}
@@ -217,37 +159,6 @@ export default function Hero() {
               decoding="async"
               className="hero-portrait-image hero-portrait-sketch"
             />
-            {introDone && (
-              <>
-                {/* Previous face stays fully visible underneath while the
-                    new face fades in over it, so the PORTFOLIO word behind
-                    never shows through during the change. */}
-                <img
-                  src={directionalPortraits[previousIndex].src.src}
-                  alt=""
-                  aria-hidden="true"
-                  width="978"
-                  height="768"
-                  decoding="async"
-                  className="hero-portrait-image hero-portrait-direction"
-                  style={{ opacity: 1 }}
-                />
-                <img
-                  key={directionIndex}
-                  src={directionalPortraits[directionIndex].src.src}
-                  alt=""
-                  aria-hidden="true"
-                  width="978"
-                  height="768"
-                  decoding="async"
-                  className="hero-portrait-image hero-portrait-direction hero-portrait-direction-in"
-                  style={{
-                    '--look-x': `${(directionIndex % 3) - 1}`,
-                    '--look-y': `${Math.floor(directionIndex / 3) - 1}`,
-                  }}
-                />
-              </>
-            )}
           </div>
         </div>
       </div>
