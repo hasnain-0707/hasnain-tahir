@@ -147,6 +147,20 @@
   animation: hero-colour-fill 1.5s ease-in-out 4.05s both;
 }
 
+/* Intro finished: stop the opening animations so the scroll
+   animation can take the colour out of the portrait again. */
+.hero-intro-done .hero-portrait-original {
+  animation: none;
+  opacity: 1;
+  clip-path: inset(0% 0% 0% 0%);
+  filter: saturate(1);
+}
+
+.hero-intro-done .hero-portrait-sketch {
+  animation: none;
+  opacity: 0;
+}
+
 .portrait-sketch-ink {
   flood-color: var(--portrait-sketch-ink);
 }
