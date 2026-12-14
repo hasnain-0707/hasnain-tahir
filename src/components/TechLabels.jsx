@@ -16,10 +16,11 @@ const labels = [
 export default function TechLabels() {
   return (
     <div aria-label="Core technologies" className="contents">
-      {labels.map(({ name, className }) => (
+      {labels.map(({ name, className }, index) => (
         <span
           key={name}
-          className={`absolute z-30 font-serif text-lg italic text-[#111a2d] sm:text-2xl dark:text-[#f4f0e6] ${className}`}
+          style={{ '--intro-index': index }}
+          className={`hero-tech-label absolute z-30 font-serif text-lg italic text-[#111a2d] sm:text-2xl dark:text-[#f4f0e6] ${className}`}
         >
           {name}
           <span
