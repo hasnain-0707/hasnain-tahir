@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import character from '../assets/character.png';
 import TechIcons from './TechIcons.jsx';
@@ -129,6 +130,20 @@ function PortraitFilter() {
 }
 
 export default function Hero() {
+  const [introDone, setIntroDone] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      setIntroDone(true);
+      return undefined;
+    }
+    // After the opening sequence, hand the portrait over to the
+    // scroll animation so scrolling can remove its colour again.
+    const timer = window.setTimeout(() => setIntroDone(true), 5600);
+    return () => window.clearTimeout(timer);
+  }, [prefersReducedMotion]);
+
   return (
     <section id="home" aria-label="Portfolio introduction">
       <div className="hero-section relative mx-auto h-[min(82svh,850px)] min-h-[560px] max-w-[1600px] overflow-hidden sm:min-h-[700px]">
@@ -138,7 +153,10 @@ export default function Hero() {
         <TechIcons />
         <PortraitFilter />
         <div className="hero-portrait-position absolute bottom-44 left-1/2 z-20 aspect-[978/768] w-[min(96vw,700px)] -translate-x-1/2 sm:bottom-0">
-          <div id="hero-portrait-motion" className="hero-portrait-motion">
+          <div
+            id="hero-portrait-motion"
+            className={`hero-portrait-motion ${introDone ? 'hero-intro-done' : ''}`}
+          >
             <img
               id="hero-portrait-original"
               src={character.src}
