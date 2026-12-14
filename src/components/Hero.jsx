@@ -133,6 +133,7 @@ function PortraitFilter() {
 export default function Hero() {
   const portraitRef = useRef(null);
   const [directionIndex, setDirectionIndex] = useState(4);
+  const [previousIndex, setPreviousIndex] = useState(4);
   const [introDone, setIntroDone] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
@@ -163,9 +164,13 @@ export default function Hero() {
         const faceY = box.top + box.height * 0.18;
         const dx = event.clientX - faceX;
         const dy = event.clientY - faceY;
-        const column = dx < -90 ? 0 : dx > 90 ? 2 : 1;
-        const row = dy < -70 ? 0 : dy > 70 ? 2 : 1;
-        setDirectionIndex(row * 3 + column);
+        const column = dx < -150 ? 0 : dx > 150 ? 2 : 1;
+        const row = dy < -115 ? 0 : dy > 115 ? 2 : 1;
+        const nextIndex = row * 3 + column;
+        setDirectionIndex((current) => {
+          if (current !== nextIndex) setPreviousIndex(current);
+          return nextIndex;
+        });
       });
     };
 
@@ -186,7 +191,7 @@ export default function Hero() {
         <PortraitFilter />
         <div
           ref={portraitRef}
-          className="hero-portrait-position absolute bottom-44 left-1/2 z-20 aspect-[978/768] w-[min(96vw,880px)] -translate-x-1/2 sm:bottom-0"
+          className="hero-portrait-position absolute bottom-44 left-1/2 z-20 aspect-[978/768] w-[min(96vw,700px)] -translate-x-1/2 sm:bottom-0"
         >
           <div
             id="hero-portrait-motion"
@@ -212,21 +217,37 @@ export default function Hero() {
               decoding="async"
               className="hero-portrait-image hero-portrait-sketch"
             />
-            {directionalPortraits.map(({ direction, src }, index) => (
-              <img
-                key={direction}
-                src={src.src}
-                alt=""
-                aria-hidden="true"
-                width="978"
-                height="768"
-                decoding="async"
-                className="hero-portrait-image hero-portrait-direction"
-                style={{
-                  opacity: introDone && index === directionIndex ? 1 : 0,
-                }}
-              />
-            ))}
+            {introDone && (
+              <>
+                {/* Previous face stays fully visible underneath while the
+                    new face fades in over it, so the PORTFOLIO word behind
+                    never shows through during the change. */}
+                <img
+                  src={directionalPortraits[previousIndex].src.src}
+                  alt=""
+                  aria-hidden="true"
+                  width="978"
+                  height="768"
+                  decoding="async"
+                  className="hero-portrait-image hero-portrait-direction"
+                  style={{ opacity: 1 }}
+                />
+                <img
+                  key={directionIndex}
+                  src={directionalPortraits[directionIndex].src.src}
+                  alt=""
+                  aria-hidden="true"
+                  width="978"
+                  height="768"
+                  decoding="async"
+                  className="hero-portrait-image hero-portrait-direction hero-portrait-direction-in"
+                  style={{
+                    '--look-x': `${(directionIndex % 3) - 1}`,
+                    '--look-y': `${Math.floor(directionIndex / 3) - 1}`,
+                  }}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>
