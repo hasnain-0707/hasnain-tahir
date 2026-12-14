@@ -148,11 +148,34 @@
 }
 
 /* After the intro, the face follows the mouse: nine directional
-   portraits crossfade based on which side of the face the cursor is. */
+   portraits crossfade based on which side of the face the cursor is.
+   The previous face stays underneath at full opacity while the new
+   face fades in over it with a small shift toward the cursor, so the
+   change feels like a real head turn and the word behind the portrait
+   never shows through. */
+@keyframes hero-direction-in {
+  from {
+    opacity: 0;
+    transform: translate(
+        calc(var(--look-x, 0) * -7px),
+        calc(var(--look-y, 0) * -5px)
+      )
+      scale(1.012);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
 .hero-portrait-direction {
-  opacity: 0;
-  transition: opacity 0.18s ease;
   pointer-events: none;
+}
+
+.hero-portrait-direction-in {
+  animation: hero-direction-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
 
 .hero-intro-done .hero-portrait-original,
