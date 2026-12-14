@@ -20,8 +20,8 @@ function AnimatedTitle() {
         {titleGroups.map(({ id, text, className }, groupIndex) => (
           <span key={id} id={id} className={`hero-title-group ${className}`}>
             {Array.from(text).map((letter, index) => {
-              const isPortfolio = groupIndex === 0;
-              const delay = isPortfolio ? 0.08 + index * 0.12 : 0.56 + index * 0.12;
+              const letterIndex = groupIndex === 0 ? index : 4 + index;
+              const delay = 0.15 + letterIndex * 0.16;
 
               return (
                 <motion.span
@@ -32,14 +32,14 @@ function AnimatedTitle() {
                       ? false
                       : {
                           opacity: 0,
-                          x: isPortfolio ? '28vw' : '-28vw',
-                          rotateY: isPortfolio ? -28 : 28,
-                          scale: 0.88,
+                          y: '0.45em',
+                          rotateX: -70,
+                          scale: 0.9,
                         }
                   }
-                  animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+                  animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
                   transition={{
-                    duration: prefersReducedMotion ? 0 : 0.8,
+                    duration: prefersReducedMotion ? 0 : 0.55,
                     delay: prefersReducedMotion ? 0 : delay,
                     ease: [0.2, 0.72, 0.24, 1],
                   }}
