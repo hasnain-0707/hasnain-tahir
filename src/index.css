@@ -147,6 +147,20 @@
   animation: hero-colour-fill 1.5s ease-in-out 4.05s both;
 }
 
+/* After the intro, the face follows the mouse: nine directional
+   portraits crossfade based on which side of the face the cursor is. */
+.hero-portrait-direction {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  pointer-events: none;
+}
+
+.hero-intro-done .hero-portrait-original,
+.hero-intro-done .hero-portrait-sketch {
+  animation: none;
+  opacity: 0;
+}
+
 .portrait-sketch-ink {
   flood-color: var(--portrait-sketch-ink);
 }
