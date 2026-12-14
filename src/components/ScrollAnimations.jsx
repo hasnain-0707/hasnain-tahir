@@ -23,15 +23,25 @@ export default function ScrollAnimations({ scopeRef }) {
       const portfolioPort = select('#portfolio-port');
       const portfolioFolio = select('#portfolio-folio');
       const portraitMotion = select('#hero-portrait-motion')[0];
-      const technologyItems = select('#hero-tech-icons .hero-tech-item');
+      const portraitOriginal = select('#hero-portrait-original')[0];
+      const portraitSketch = select('#hero-portrait-sketch')[0];
+      const technologyItems = select(
+        '#hero-tech-icons .hero-tech-item, .hero-tech-label',
+      );
       const aboutSection = select('#about');
 
-      if (!hero || !portraitMotion) {
+      if (!hero || !portraitMotion || !portraitOriginal || !portraitSketch) {
         return;
       }
 
-      const horizontalShift = () => (window.innerWidth < 640 ? 5 : 11);
+      // Scroll sequence, in order:
+      // 1. PORT goes left, FOLIO goes right (0 to 0.32)
+      // 2. Icons and labels disappear (0.34 to 0.5)
+      // 3. Picture colour ends, black and white structure remains
+      //    (0.52 to 0.78)
+      // 4. Portrait leaves and About arrives (0.8 to 1)
       const timeline = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: hero,
           start: 'top top',
@@ -45,57 +55,6 @@ export default function ScrollAnimations({ scopeRef }) {
         },
       });
 
-      // Scroll motion only. The opening sequence (PORTFOLIO letters,
-      // icons, black and white portrait structure, colour fill) runs
-      // on page load from Hero.jsx and index.css, so nothing here
-      // touches the portrait images or icon opacity at progress 0.
-      timeline.fromTo(
-        portraitMotion,
-        {
-          xPercent: () => -horizontalShift(),
-          rotationY: 8,
-          transformPerspective: 1100,
-        },
-        {
-          xPercent: () => horizontalShift(),
-          rotationY: -7,
-          duration: 0.4,
-          ease: 'none',
-        },
-        0,
-      );
-      timeline.to(
-        portraitMotion,
-        {
-          xPercent: () => -horizontalShift(),
-          rotationY: 8,
-          duration: 0.4,
-          ease: 'none',
-        },
-        0.4,
-      );
-      timeline.to(
-        portraitMotion,
-        {
-          xPercent: 0,
-          rotationY: 0,
-          duration: 0.2,
-          ease: 'none',
-        },
-        0.8,
-      );
-      timeline.to(
-        portraitMotion,
-        {
-          autoAlpha: 0,
-          yPercent: -4,
-          duration: 0.18,
-          ease: 'power1.in',
-          immediateRender: false,
-        },
-        0.82,
-      );
-
       timeline.to(
         portfolioPort,
         {
@@ -104,7 +63,7 @@ export default function ScrollAnimations({ scopeRef }) {
           rotationZ: -2,
           scale: 0.82,
           autoAlpha: 0,
-          ease: 'none',
+          duration: 0.32,
           immediateRender: false,
         },
         0,
@@ -117,26 +76,57 @@ export default function ScrollAnimations({ scopeRef }) {
           rotationZ: 2,
           scale: 0.82,
           autoAlpha: 0,
-          ease: 'none',
+          duration: 0.32,
           immediateRender: false,
         },
         0,
       );
+
       if (technologyItems.length) {
         timeline.to(
           technologyItems,
           {
             autoAlpha: 0,
             y: -28,
-            scale: 0.98,
-            stagger: 0.025,
+            scale: 0.95,
+            stagger: 0.02,
             duration: 0.16,
             ease: 'power1.in',
             immediateRender: false,
           },
-          0.68,
+          0.34,
         );
       }
+
+      timeline.fromTo(
+        portraitSketch,
+        { autoAlpha: 0 },
+        { autoAlpha: 1, duration: 0.06, immediateRender: false },
+        0.52,
+      );
+      timeline.fromTo(
+        portraitOriginal,
+        { clipPath: 'inset(0% 0% 0% 0%)', filter: 'saturate(1)' },
+        {
+          clipPath: 'inset(0% 0% 100% 0%)',
+          filter: 'saturate(0)',
+          duration: 0.26,
+          immediateRender: false,
+        },
+        0.52,
+      );
+
+      timeline.to(
+        portraitMotion,
+        {
+          autoAlpha: 0,
+          yPercent: -6,
+          duration: 0.2,
+          ease: 'power1.in',
+          immediateRender: false,
+        },
+        0.8,
+      );
       timeline.fromTo(
         aboutSection,
         {
