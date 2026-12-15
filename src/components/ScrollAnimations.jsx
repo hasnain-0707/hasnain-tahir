@@ -25,28 +25,33 @@ export default function ScrollAnimations({ scopeRef }) {
       const portraitMotion = select('#hero-portrait-motion')[0];
       const portraitOriginal = select('#hero-portrait-original')[0];
       const portraitSketch = select('#hero-portrait-sketch')[0];
-      const technologyItems = select(
-        '#hero-tech-icons .hero-tech-item, .hero-tech-label',
+      const techItems = select('#hero-tech-icons .hero-tech-item');
+      const techLabels = select('.hero-tech-label');
+      const techContents = select(
+        '#hero-tech-icons .hero-tech-item > :not(.hero-tech-particle)',
       );
-      const aboutSection = select('#about');
+      const techParticles = select('#hero-tech-icons .hero-tech-particle');
+      const aboutSection = select('#about')[0];
+      const aboutWord = select('#about-word');
+      const meWord = select('#me-word');
 
       if (!hero || !portraitMotion || !portraitOriginal || !portraitSketch) {
         return;
       }
 
-      // Scroll sequence, in order:
-      // 1. PORT goes left, FOLIO goes right (0 to 0.32)
-      // 2. Icons and labels disappear (0.34 to 0.5)
-      // 3. Picture colour ends, black and white structure remains
-      //    (0.52 to 0.78)
-      // 4. Portrait leaves and About arrives (0.8 to 1)
+      // Pinned hero, scrubbed with scroll, in order:
+      // 1. PORT goes left, FOLIO goes right, both fade (0 to 0.28)
+      // 2. Icons rise, then pop into particles (0.3 to 0.6)
+      // 3. Portrait colour ends, black and white sketch remains,
+      //    then the sketch fades away too (0.62 to 1)
+      // Scrolling back up reverses everything.
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: hero,
           start: 'top top',
           end: () =>
-            `+=${Math.round(window.innerHeight * (window.innerWidth < 640 ? 1.8 : 2))}`,
+            `+=${Math.round(window.innerHeight * (window.innerWidth < 640 ? 2.2 : 2.4))}`,
           pin: true,
           pinSpacing: true,
           scrub: 0.65,
@@ -63,7 +68,7 @@ export default function ScrollAnimations({ scopeRef }) {
           rotationZ: -2,
           scale: 0.82,
           autoAlpha: 0,
-          duration: 0.32,
+          duration: 0.28,
           immediateRender: false,
         },
         0,
@@ -76,25 +81,78 @@ export default function ScrollAnimations({ scopeRef }) {
           rotationZ: 2,
           scale: 0.82,
           autoAlpha: 0,
-          duration: 0.32,
+          duration: 0.28,
           immediateRender: false,
         },
         0,
       );
 
-      if (technologyItems.length) {
+      if (techItems.length) {
+        // Icons float upward, swelling slightly like balloons.
         timeline.to(
-          technologyItems,
+          techItems,
           {
-            autoAlpha: 0,
-            y: -28,
-            scale: 0.95,
-            stagger: 0.02,
-            duration: 0.16,
-            ease: 'power1.in',
+            y: -72,
+            scale: 1.08,
+            duration: 0.14,
+            stagger: 0.012,
+            ease: 'power1.out',
             immediateRender: false,
           },
-          0.34,
+          0.3,
+        );
+        timeline.to(
+          techLabels,
+          {
+            y: -72,
+            autoAlpha: 0,
+            duration: 0.14,
+            ease: 'power1.out',
+            immediateRender: false,
+          },
+          0.3,
+        );
+        // The balloon pops: icon and its box vanish at once...
+        timeline.to(
+          techContents,
+          {
+            autoAlpha: 0,
+            scale: 1.3,
+            duration: 0.045,
+            stagger: 0.012,
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          0.445,
+        );
+        timeline.to(
+          techItems,
+          {
+            backgroundColor: 'transparent',
+            borderColor: 'transparent',
+            duration: 0.045,
+            stagger: 0.012,
+            immediateRender: false,
+          },
+          0.445,
+        );
+        // ...and its particles burst outward and fade.
+        timeline.fromTo(
+          techParticles,
+          { x: 0, y: 0, autoAlpha: 1, scale: 1 },
+          {
+            x: (index, element) =>
+              parseFloat(element.style.getPropertyValue('--px')) || 0,
+            y: (index, element) =>
+              parseFloat(element.style.getPropertyValue('--py')) || 0,
+            autoAlpha: 0,
+            scale: 0.2,
+            duration: 0.16,
+            stagger: { each: 0.0015, from: 'random' },
+            ease: 'power2.out',
+            immediateRender: false,
+          },
+          0.445,
         );
       }
 
@@ -102,7 +160,7 @@ export default function ScrollAnimations({ scopeRef }) {
         portraitSketch,
         { autoAlpha: 0 },
         { autoAlpha: 1, duration: 0.06, immediateRender: false },
-        0.52,
+        0.62,
       );
       timeline.fromTo(
         portraitOriginal,
@@ -110,41 +168,49 @@ export default function ScrollAnimations({ scopeRef }) {
         {
           clipPath: 'inset(0% 0% 100% 0%)',
           filter: 'saturate(0)',
-          duration: 0.26,
+          duration: 0.2,
           immediateRender: false,
         },
-        0.52,
+        0.62,
       );
-
       timeline.to(
         portraitMotion,
         {
           autoAlpha: 0,
           yPercent: -6,
-          duration: 0.2,
+          duration: 0.16,
           ease: 'power1.in',
           immediateRender: false,
         },
-        0.8,
+        0.84,
       );
-      timeline.fromTo(
-        aboutSection,
-        {
-          y: 56,
-          rotationX: 4,
-          transformPerspective: 1000,
-          autoAlpha: 0,
-        },
-        {
-          y: 0,
-          rotationX: 0,
-          autoAlpha: 1,
-          duration: 0.18,
-          ease: 'power2.out',
-          immediateRender: false,
-        },
-        0.82,
-      );
+
+      // Then About arrives from the left and me from the right,
+      // settling into place as the section scrolls into view.
+      if (aboutSection && aboutWord.length && meWord.length) {
+        const aboutTimeline = gsap.timeline({
+          defaults: { ease: 'power2.out' },
+          scrollTrigger: {
+            trigger: aboutSection,
+            start: 'top 88%',
+            end: 'top 42%',
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+          },
+        });
+        aboutTimeline.fromTo(
+          aboutWord,
+          { x: -140, autoAlpha: 0 },
+          { x: 0, autoAlpha: 1, duration: 1 },
+          0,
+        );
+        aboutTimeline.fromTo(
+          meWord,
+          { x: 140, autoAlpha: 0 },
+          { x: 0, autoAlpha: 1, duration: 1 },
+          0,
+        );
+      }
     }, scope);
 
     ScrollTrigger.refresh();
