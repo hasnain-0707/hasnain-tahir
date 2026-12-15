@@ -1,11 +1,11 @@
 const labels = [
   {
     name: 'React.js',
-    className: 'left-[5%] top-[28%] -rotate-[8deg] sm:left-[13%] sm:top-[31%]',
+    className: 'left-[5%] top-[36%] -rotate-[8deg] sm:left-[12%] sm:top-[37%]',
   },
   {
     name: 'Node.js',
-    className: 'right-[5%] top-[24%] rotate-[7deg] sm:right-[13%] sm:top-[26%]',
+    className: 'right-[5%] top-[36%] rotate-[7deg] sm:right-[14%] sm:top-[35%]',
   },
   {
     name: 'JavaScript',

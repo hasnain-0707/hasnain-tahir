@@ -150,18 +150,11 @@ export default function ScrollAnimations({ scopeRef }) {
           },
           0.445,
         );
-        timeline.to(
-          techItems,
-          {
-            backgroundColor: 'transparent',
-            borderColor: 'transparent',
-            duration: 0.045,
-            stagger: 0.012,
-            immediateRender: false,
-          },
-          0.445,
-        );
-        // ...and its particles burst outward and fade.
+        // The chip background is one of the contents faded above,
+        // so its colours keep following the light/dark theme
+        // instead of GSAP freezing whichever theme was active at
+        // load (which left cream boxes with cream text in dark
+        // mode). ...and its particles burst outward and fade.
         timeline.fromTo(
           techParticles,
           { x: 0, y: 0, autoAlpha: 1, scale: 1 },

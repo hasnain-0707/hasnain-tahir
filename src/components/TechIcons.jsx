@@ -80,10 +80,14 @@ export default function TechIcons() {
         <li
           key={name}
           style={{ '--intro-index': index }}
-          className={`hero-tech-item absolute z-30 hidden items-center gap-2 border border-[#111a2d]/12 bg-[#f4f0e6] px-3 py-2 text-sm text-[#111a2d] lg:flex dark:border-[#f4f0e6]/15 dark:bg-[#111722] dark:text-[#f4f0e6] ${position}`}
+          className={`hero-tech-item absolute z-30 hidden items-center gap-2 px-3 py-2 text-sm text-[#111a2d] lg:flex dark:text-[#f4f0e6] ${position}`}
         >
-          <Icon aria-hidden="true" className={`shrink-0 text-xl ${color}`} />
-          <span>{name}</span>
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 border border-[#111a2d]/12 bg-[#f4f0e6] dark:border-[#f4f0e6]/15 dark:bg-[#111722]"
+          />
+          <Icon aria-hidden="true" className={`relative shrink-0 text-xl ${color}`} />
+          <span className="relative">{name}</span>
           <Particles color={particleColor} />
         </li>
       ))}
@@ -92,10 +96,14 @@ export default function TechIcons() {
           <span
             key={name}
             style={{ '--intro-index': index }}
-            className="hero-tech-item relative inline-flex min-h-11 items-center gap-2 border border-[#111a2d]/15 bg-[#f4f0e6]/95 px-2.5 text-xs text-[#111a2d] dark:border-[#f4f0e6]/20 dark:bg-[#111722]/95 dark:text-[#f4f0e6]"
+            className="hero-tech-item relative inline-flex min-h-11 items-center gap-2 px-2.5 text-xs text-[#111a2d] dark:text-[#f4f0e6]"
           >
-            <Icon aria-hidden="true" className={`text-base ${color}`} />
-            <span>{name}</span>
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 border border-[#111a2d]/15 bg-[#f4f0e6]/95 dark:border-[#f4f0e6]/20 dark:bg-[#111722]/95"
+            />
+            <Icon aria-hidden="true" className={`relative text-base ${color}`} />
+            <span className="relative">{name}</span>
             <Particles color={particleColor} />
           </span>
         ))}
