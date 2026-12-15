@@ -104,6 +104,24 @@
   animation-delay: calc(1.75s + var(--intro-index, 0) * 0.13s);
 }
 
+/* Intro finished: hand icons and labels to the scroll animation. */
+.hero-intro-done .hero-tech-item,
+.hero-intro-done .hero-tech-label {
+  animation: none;
+  opacity: 1;
+}
+
+/* Dots that burst out when an icon pops during scrolling. */
+.hero-tech-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
 @keyframes hero-sketch-draw {
   0% {
     opacity: 0;
