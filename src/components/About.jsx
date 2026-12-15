@@ -16,7 +16,12 @@ export default function About() {
             id="about-title"
             className="font-serif text-5xl font-bold tracking-tight sm:text-6xl"
           >
-            About me
+            <span id="about-word" className="inline-block">
+              About
+            </span>{' '}
+            <span id="me-word" className="inline-block">
+              me
+            </span>
           </h2>
         </div>
         <div className="max-w-2xl">
