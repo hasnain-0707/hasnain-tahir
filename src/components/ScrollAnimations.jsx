@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect } from 'react';
+import { useEffect } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -8,7 +8,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 export default function ScrollAnimations({ scopeRef }) {
   const prefersReducedMotion = useReducedMotion();
 
-  useLayoutEffect(() => {
+  // useEffect, not useLayoutEffect: this component sits inside the
+  // <main ref={scopeRef}> it animates, and a child's layout effect
+  // runs before the parent's ref is attached, so scopeRef.current
+  // was still null there and the scroll animation never started.
+  useEffect(() => {
     const scope = scopeRef.current;
 
     if (!scope || prefersReducedMotion) {
@@ -38,6 +42,27 @@ export default function ScrollAnimations({ scopeRef }) {
       if (!hero || !portraitMotion || !portraitOriginal || !portraitSketch) {
         return;
       }
+
+      // Pin down the finished-intro state before building the
+      // timeline. This runs while the opening CSS animations are
+      // still playing (portrait clipped away, icons and labels at
+      // opacity 0), and GSAP would otherwise record those mid-intro
+      // values as the scroll animation's starting point and leave
+      // them stuck inline once the intro animations are removed.
+      // The CSS intro animations still win over these inline values
+      // while they run, so the opening sequence is unchanged.
+      gsap.set([portfolioPort, portfolioFolio], { x: 0, autoAlpha: 1 });
+      gsap.set(techItems, { y: 0, scale: 1, autoAlpha: 1 });
+      gsap.set(techLabels, { y: 0, autoAlpha: 1 });
+      gsap.set(techContents, { scale: 1, autoAlpha: 1 });
+      gsap.set(techParticles, { autoAlpha: 0 });
+      gsap.set(portraitMotion, { yPercent: 0, autoAlpha: 1 });
+      gsap.set(portraitOriginal, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        filter: 'saturate(1)',
+        autoAlpha: 1,
+      });
+      gsap.set(portraitSketch, { autoAlpha: 0 });
 
       // Pinned hero, scrubbed with scroll, in order:
       // 1. PORT goes left, FOLIO goes right, both fade (0 to 0.28)
@@ -214,7 +239,13 @@ export default function ScrollAnimations({ scopeRef }) {
     }, scope);
 
     ScrollTrigger.refresh();
-    return () => context.revert();
+    // Recalculate pin positions once images and fonts have loaded.
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener('load', refresh);
+    return () => {
+      window.removeEventListener('load', refresh);
+      context.revert();
+    };
   }, [prefersReducedMotion, scopeRef]);
 
   return null;
