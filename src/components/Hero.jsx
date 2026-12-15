@@ -145,7 +145,11 @@ export default function Hero() {
   }, [prefersReducedMotion]);
 
   return (
-    <section id="home" aria-label="Portfolio introduction">
+    <section
+      id="home"
+      aria-label="Portfolio introduction"
+      className={introDone ? 'hero-intro-done' : ''}
+    >
       <div className="hero-section relative mx-auto h-[min(82svh,850px)] min-h-[560px] max-w-[1600px] overflow-hidden sm:min-h-[700px]">
         <h1 className="sr-only">Full-stack developer portfolio</h1>
         <AnimatedTitle />
